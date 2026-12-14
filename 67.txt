@@ -1,0 +1,79 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include <QTimer>
+
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class MainWindow;
+}
+QT_END_NAMESPACE
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private:
+    Ui::MainWindow *ui;
+    QString cur = "файл не открыт";
+    QString filename = "";
+
+};
+#endif // MAINWINDOW_H
+
+
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include <QTimer>
+#include<QPainter>
+#include <QFileDialog>
+#include <QTextStream>
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    ui->label->setText(cur);
+    ui->pushButton->setText("сохранить");
+    ui->pushButton_2->setText("загрузить");
+    QObject::connect(ui->pushButton, &QPushButton::clicked, this, [this](){
+        if (cur != "файл не открыт"){
+
+        }
+    });
+    QObject::connect(ui->pushButton_2, &QPushButton::clicked, this, [this](){
+        filename = QFileDialog::getOpenFileName(this, "выбор файла","","TXT (.txt)");
+        if (filename.isEmpty()){
+            ui->label->setText("ошибка открытия файла");
+        }
+        else{
+            QFile file(filename);
+            if (!file.open(QIODevice::ReadOnly)){
+                filename = "";
+            }
+            else{
+                cur="файл открыт";
+                QTextStream in(&file);
+                ui->lineEdit->setText(in.readAll());
+            }
+            ui->label->setText(cur);
+        }
+    });
+    QObject::connect(ui->lineEdit, &QLineEdit::textEdited, this, [this](){
+        if (cur != "файл не открыт"){
+            cur = "текст не сохранен";
+        }
+    });
+
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
